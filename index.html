@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papiro</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#171717">
+<link rel="apple-touch-icon" href="icon-192.png"
+<style>
+  body { margin: 0;
+         background: #171717;
+         height: 100dvh;
+         display: flex;
+         flex-direction: column;}
+  textarea {
+    width: 100%; flex: 1; min-height: 0; box-sizing: border-box;
+    padding: 20px; border: 0; outline: 0; resize: none;
+    background: #171717; color: #f2f2f2;
+    font: 18px/1.6 Georgia, serif;
+  }
+
+#barra{
+  padding: 8px 16px;
+  background: #101010;
+  color: #aaaaaa;
+  border-top: 1px solid #333333;
+  font: 14px Arial, sans-serif;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#exportar{
+  background: #222222;
+  color: #f2f2f2;
+  border: 1px solid #444444;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font: 14px Arial, sans-serif;
+}
+</style>
+</head>
+<body>
+<textarea id="texto" placeholder="Escreva aqui..."></textarea>
+<div id="barra">
+  <button id = "exportar" type="button">Exportar .txt</button>
+  <span id="contador">0 palavras</span>
+</div>
+<script>
+  const texto = document.getElementById('texto');
+  const contador = document.getElementById('contador');
+  const exportar = document.getElementById('exportar');
+
+  function atualizarContador() {
+    const conteudo = texto.value.trim();
+    const total = conteudo === '' ? 0 : conteudo.split(/\s+/).length;
+    contador.textContent = total + (total === 1 ? ' palavra' : ' palavras');
+  }
+
+  texto.value = localStorage.getItem('meu-texto') || '';
+  atualizarContador();
+
+    texto.addEventListener('input', () => {
+    localStorage.setItem('meu-texto', texto.value);
+    atualizarContador();
+  });
+
+  exportar.addEventListener('click', () => {
+    const arquivo = new Blob([texto.value], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(arquivo);
+    link.download = 'meu-texto.txt';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+
+  if ('serviveWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
