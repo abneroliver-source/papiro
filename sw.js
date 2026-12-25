@@ -1,4 +1,4 @@
-const CACHE = 'papiro-v1';
+const CACHE = 'papiro-v2';
 const ARQUIVOS = [
   './',
   './index.html',
